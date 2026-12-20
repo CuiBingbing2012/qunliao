@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>星光一班群聊</title>
+<style>
+  body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:-apple-system,"Microsoft YaHei",sans-serif;background:#f5f6f8;color:#1f2329}
+  .card{text-align:center;padding:24px;max-width:320px}
+  .spinner{width:34px;height:34px;border:3px solid #e2e6ee;border-top-color:#3370ff;border-radius:50%;margin:0 auto 16px;animation:spin 1s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  h1{font-size:18px;margin:0 0 8px}
+  p{font-size:14px;color:#646a73;margin:4px 0}
+  a{color:#3370ff}
+  button{margin-top:14px;padding:10px 22px;border:0;border-radius:8px;background:#3370ff;color:#fff;font-size:14px;cursor:pointer}
+  .err{color:#d83931}
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="spinner" id="spinner"></div>
+  <h1>星光一班群聊</h1>
+  <p id="msg">正在进入群聊…</p>
+  <p id="err" class="err" hidden></p>
+  <button id="retry" hidden onclick="go()">重试</button>
+</div>
+<script>
+function isValid(u){ return /^https:\/\/[a-z0-9.-]+/.test(u); }
+async function go(){
+  var msg=document.getElementById('msg'), err=document.getElementById('err'), retry=document.getElementById('retry');
+  err.hidden=true; retry.hidden=true; msg.textContent='正在进入群聊…';
+  try{
+    var r=await fetch('addr.txt?ts='+Date.now(),{cache:'no-store'});
+    var u=(await r.text()).trim();
+    if(isValid(u)){ location.replace(u); return; }
+    throw new Error('地址为空');
+  }catch(e){
+    err.hidden=false; retry.hidden=false; msg.textContent='';
+    err.textContent='暂时打不开，点重试再试一次';
+  }
+}
+go();
+</script>
+</body>
+</html>
